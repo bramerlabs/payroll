@@ -89,3 +89,75 @@ export interface Payslip {
   total_deductions: number;
   net_salary: number;
 }
+
+export interface PayslipInput {
+  employee_id: number;
+  month: number;
+  year: number;
+  basic_salary: number;
+  hra?: number;
+  dearness_allowance?: number;
+  other_allowances?: number;
+  gross_pay: number;
+  income_tax?: number;
+  provident_fund?: number;
+  employee_esi?: number;
+  other_deductions?: number;
+  total_deductions: number;
+  net_pay: number;
+  payment_date?: string;
+  is_paid?: boolean;
+}
+
+/**
+ * Creates or updates a payslip entry in the database
+ * Uses INSERT OR REPLACE to handle duplicate entries gracefully
+ */
+export function createPayslip(payslipData: PayslipInput): { id: number } {
+  const stmt = db.prepare(`
+    INSERT OR REPLACE INTO payslips (
+      employee_id, month, year, transaction_date,
+      basic_salary, hra, special_allowance, other_allowances,
+      provident_fund, professional_tax, tds, other_deductions,
+      gross_salary, total_deductions, net_salary
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+
+  const result = stmt.run(
+    payslipData.employee_id,
+    payslipData.month,
+    payslipData.year,
+    payslipData.payment_date || null,
+    payslipData.basic_salary,
+    payslipData.hra || 0,
+    payslipData.dearness_allowance || 0,
+    payslipData.other_allowances || 0,
+    payslipData.provident_fund || 0,
+    0, // professional_tax
+    payslipData.income_tax || 0,
+    payslipData.other_deductions || 0,
+    payslipData.gross_pay,
+    payslipData.total_deductions,
+    payslipData.net_pay
+  );
+
+  return { id: result.lastInsertRowid as number };
+}
+
+/**
+ * Checks if a payslip already exists for the given employee, month, and year
+ */
+export function payslipExists(employee_id: number, month: number, year: number): boolean {
+  const stmt = db.prepare('SELECT id FROM payslips WHERE employee_id = ? AND month = ? AND year = ?');
+  const result = stmt.get(employee_id, month, year);
+  return !!result;
+}
+
+/**
+ * Gets an existing payslip or returns null
+ */
+export function getPayslip(employee_id: number, month: number, year: number): Payslip | null {
+  const stmt = db.prepare('SELECT * FROM payslips WHERE employee_id = ? AND month = ? AND year = ?');
+  const result = stmt.get(employee_id, month, year);
+  return result as Payslip | null;
+}
