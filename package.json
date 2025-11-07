@@ -1,0 +1,29 @@
+{
+  "name": "payroll-payslip-generator",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "next": "14.2.3",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "better-sqlite3": "^9.4.3",
+    "pdfkit": "^0.14.0",
+    "date-fns": "^3.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.30",
+    "@types/react": "^18.2.67",
+    "@types/react-dom": "^18.2.22",
+    "@types/better-sqlite3": "^7.6.9",
+    "@types/pdfkit": "^0.13.4",
+    "typescript": "^5.4.2",
+    "eslint": "^8.57.0",
+    "eslint-config-next": "14.2.3"
+  }
+}
